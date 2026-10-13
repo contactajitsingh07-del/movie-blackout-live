@@ -1,0 +1,202 @@
+[
+  {
+    "assetId": "case-01",
+    "path": "/assets/memes/case-01.webp",
+    "alt": "Two-button meme: a sweating man dabs his forehead while choosing between a red button and a blue button.",
+    "questionSlug": "H01",
+    "width": 692,
+    "height": 346,
+    "bytes": 32480,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-02",
+    "path": "/assets/memes/case-02.webp",
+    "alt": "Expectation vs reality split: a relaxed worker on a sunny beach beside the same person exhausted at a cluttered desk at night.",
+    "questionSlug": "H02",
+    "width": 692,
+    "height": 346,
+    "bytes": 41496,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-03",
+    "path": "/assets/memes/case-03.webp",
+    "alt": "Distracted boyfriend meme: a man on a city street turns to look at another woman while his partner looks on, shocked.",
+    "questionSlug": "B01",
+    "width": 692,
+    "height": 346,
+    "bytes": 40448,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-04",
+    "path": "/assets/memes/case-04.webp",
+    "alt": "Galaxy brain meme: four glowing brains in a row, each brighter and more cosmic than the last.",
+    "questionSlug": "H03",
+    "width": 692,
+    "height": 346,
+    "bytes": 36816,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-05",
+    "path": "/assets/memes/case-05.webp",
+    "alt": "Group chat leak: a phone bursting with message bubbles and profile pictures as the chat spills out of the screen.",
+    "questionSlug": "B02",
+    "width": 692,
+    "height": 346,
+    "bytes": 38798,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-06",
+    "path": "/assets/memes/case-06.webp",
+    "alt": "This is fine meme: a cartoon dog in a hat sits calmly at a table with a mug while the room around him is on fire.",
+    "questionSlug": "H04",
+    "width": 692,
+    "height": 346,
+    "bytes": 37770,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-07",
+    "path": "/assets/memes/case-07.webp",
+    "alt": "UNO reverse card: a red reverse card with two curved arrows flips the situation back.",
+    "questionSlug": "B03",
+    "width": 692,
+    "height": 346,
+    "bytes": 20466,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-08",
+    "path": "/assets/memes/case-08.webp",
+    "alt": "Always has been meme: one astronaut looks at Earth while a second astronaut stands behind him holding a gun.",
+    "questionSlug": "H05",
+    "width": 692,
+    "height": 346,
+    "bytes": 33492,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-09",
+    "path": "/assets/memes/case-09.webp",
+    "alt": "Pointing Spider-Men meme: three identical red-and-blue costumed heroes point accusingly at each other.",
+    "questionSlug": "H06",
+    "width": 692,
+    "height": 346,
+    "bytes": 28428,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-10",
+    "path": "/assets/memes/case-10.webp",
+    "alt": "Change my mind meme: a man sits at an outdoor table with a mug behind a blank sign, ready to debate.",
+    "questionSlug": "B04",
+    "width": 692,
+    "height": 346,
+    "bytes": 34476,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-11",
+    "path": "/assets/memes/case-11.webp",
+    "alt": "Red string board: a cork board covered in photos, notes and newspaper clippings connected by red string around a silhouette.",
+    "questionSlug": "H07",
+    "width": 692,
+    "height": 346,
+    "bytes": 37238,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-12",
+    "path": "/assets/memes/case-12.webp",
+    "alt": "Family group chat: a phone full of green message bubbles surrounded by relatives' faces, hearts and laughing emoji.",
+    "questionSlug": "B05",
+    "width": 692,
+    "height": 346,
+    "bytes": 35948,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-13",
+    "path": "/assets/memes/case-13.webp",
+    "alt": "Red flag meme: a thoughtful young man rests his chin in his hand in front of a long row of red flags.",
+    "questionSlug": "B06",
+    "width": 692,
+    "height": 346,
+    "bytes": 25598,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-14",
+    "path": "/assets/memes/case-14.webp",
+    "alt": "I have a plan meme: four panels of a man presenting a plan with a lightbulb, gears, a rising chart and finally a red cross.",
+    "questionSlug": "H08",
+    "width": 692,
+    "height": 346,
+    "bytes": 30580,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-15",
+    "path": "/assets/memes/case-15.webp",
+    "alt": "Main character syndrome: a lone figure with a backpack stands heroically on a rock above a city skyline at sunset.",
+    "questionSlug": "B07",
+    "width": 692,
+    "height": 346,
+    "bytes": 31538,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-16",
+    "path": "/assets/memes/case-16.webp",
+    "alt": "Office meme: a tired employee in a shirt and tie stares blankly from a desk in an open-plan office.",
+    "questionSlug": "H09",
+    "width": 692,
+    "height": 346,
+    "bytes": 33424,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-17",
+    "path": "/assets/memes/case-17.webp",
+    "alt": "It was me all along reveal: a smiling man in black adjusts his hair while a hooded figure lurks in the shadows behind him.",
+    "questionSlug": "B08",
+    "width": 692,
+    "height": 346,
+    "bytes": 26108,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-18",
+    "path": "/assets/memes/case-18.webp",
+    "alt": "Too much coffee meme: a frazzled, wide-eyed man surrounded by towers of coffee cups.",
+    "questionSlug": "H10",
+    "width": 692,
+    "height": 346,
+    "bytes": 45068,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-19",
+    "path": "/assets/memes/case-19.webp",
+    "alt": "Touch grass meme: a man with a backpack leaves a dark room of monitors and steps through a door into a sunny green field.",
+    "questionSlug": "B09",
+    "width": 692,
+    "height": 346,
+    "bytes": 36606,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  },
+  {
+    "assetId": "case-20",
+    "path": "/assets/memes/case-20.webp",
+    "alt": "New phone, who dis meme: a confused young man holds a phone while a large screen shows an unread message and question marks.",
+    "questionSlug": "B10",
+    "width": 692,
+    "height": 346,
+    "bytes": 29816,
+    "attribution": "Generated illustration supplied with the Movie Blackout presentation deck (internal event use)."
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo",
+    "types": ["vite/client", "node", "vitest/globals"],
+    "noUnusedLocals": false,
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["src", "tests", "server", "e2e/**/*.ts", "playwright.config.ts"],
+  "exclude": []
+}

@@ -1,0 +1,26 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+.vercel
+coverage
+test-results
+playwright-report
+e2e/.stack
+*.log
+.DS_Store
+.bin
+
+# Environment variables and secrets
+.env*
+!.env.example
+!.env.*.example
+
+# Dependencies and build artifacts
+node_modules/
+dist/
+
+# Supabase local state and temporary files
+supabase/.temp/
+supabase/.branches/
