@@ -85,7 +85,7 @@ export async function handleUpload(req: Request, env: Env | null = readEnv()): P
       'cache-control': 'public, max-age=31536000, immutable',
       'x-upsert': 'false',
     },
-    body: bytes,
+    body: new Blob([bytes.slice()], { type: v.type.mime }),
   });
   if (!put.ok) return json(502, { error: 'Storage rejected the upload. Try again.' });
   return json(201, { path, width: v.width, height: v.height, contentType: v.type.mime });
