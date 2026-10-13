@@ -86,7 +86,8 @@ describe('upload endpoint authorization', () => {
     expect(body.path).toMatch(/^11111111-1111-1111-1111-111111111111\/[0-9a-f-]{36}\.webp$/);
     const put = calls.find((c) => c.url.includes('/storage/v1/object/meme-images/'))!;
     expect((put.init!.headers as Record<string, string>)['content-type']).toBe('image/webp');
-    expect((put.init!.headers as Record<string, string>).Authorization).toBe('Bearer service-key');
+    expect((put.init!.headers as Record<string, string>).apikey).toBe('service-key');
+    expect((put.init!.headers as Record<string, string>).Authorization).toBeUndefined(); // sb_secret-style key
   });
 
   it('refuses uploads for games the caller does not host', async () => {

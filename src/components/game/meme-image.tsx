@@ -50,7 +50,7 @@ export function MemeImage({
           className={cn('size-full object-cover transition-opacity duration-300', status === 'loaded' ? 'opacity-100' : 'opacity-0')}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
-          fetchPriority={priority ? 'high' : 'auto'}
+          {...{ fetchpriority: priority ? 'high' : 'auto' }}
           onLoad={() => setStatus('loaded')}
           onError={() => {
             setStatus('error');
