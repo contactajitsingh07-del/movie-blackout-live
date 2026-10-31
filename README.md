@@ -1,4 +1,4 @@
-# Movie Blackout Live
+# Upland Game Deck (formerly Movie Blackout Live)
 
 A real-time, multiplayer Hollywood + Bollywood meme-decoding game for team events. A host runs the room from a laptop and screen-shares an audience view; players join on their phones with a room code, no account needed. Each case shows a meme and three layered clues; everyone answers the same question against the same server-controlled clock.
 
@@ -7,6 +7,32 @@ A real-time, multiplayer Hollywood + Bollywood meme-decoding game for team event
 - **Hosting:** Vercel (static SPA + one Node function for image uploads).
 
 ---
+
+## 0. Upland Game Deck (the platform)
+
+The app is now a game platform. The home page is a catalog of 12 games; a host picks one per lunch, opens a lobby, and everyone joins with a room code on their phone. Movie Blackout is one game on the deck and keeps its own flow unchanged.
+
+| Game | Players | Notes |
+|---|---|---|
+| Movie Blackout | 1–30 | Original game, unchanged |
+| Fastest Finger, Last One Standing | 1–20 | Built-in quiz packs (Diwali, Bollywood, cricket, world, food) or host-written questions |
+| Two Truths and a Lie | 3–16 | |
+| Would You Rather | 2–30 | Built-in or host-written dilemmas |
+| Tambola | 1–40 | Auto tickets, timed calls, validated claims, 3-strike rule |
+| Name Place Animal Thing | 2–16 | Peer review with host overrule |
+| Foodie Map | 1–30 | India tile map (no borders drawn) |
+| Draw & Guess | 2–16 | Live strokes over Supabase broadcast, saved server-side |
+| Mafia | 5–16 | Mafia/Doctor/Detective; stalemate rule ends idle tables |
+| Spy Grid | 4–16 | Two teams; idle rule ends abandoned games |
+| Map Drop | 1–30 | Coastline-only world map |
+
+**How it works.** Every deck game is a pure TypeScript reducer in `server/deck/games/`. Session state lives in one `deck_sessions` row and is saved with an atomic compare-and-swap (`deck_save`), so simultaneous actions from a full table never get lost. All game logic runs in `api/deck.ts` (a Vercel function using the service key); clients only ever receive a view filtered for their role (host, big screen, player), so answers, roles and keys never reach a phone that shouldn't see them. Game content is server-only (`server/deck/content/`).
+
+**Deploying the platform update.** No new environment variables. Apply the new migration (`supabase db push`, or paste `supabase/migrations/20261031000100_deck.sql` into the SQL editor), then redeploy. Optional: `VITE_BRAND_NAME`, `VITE_BRAND_SHORT`, `VITE_BRAND_TAGLINE` change the branding.
+
+**Routes.** `/` catalog · `/games/:id` game info · `/host` dashboard · `/host/deck/new/:id` setup · `/host/deck/:id` lobby/control/results · `/display/deck/:id` big screen · `/play/deck/:id` phone · `/join` (works for every game) · `/league` Lunch League across all games.
+
+**Tests.** `npm run test:unit` (engine + all 11 games, including views at every phase), `npm run test:db`, `npm run test:api` (needs the local stack), and `npx playwright test e2e/deck-games.spec.ts` (every game with a 12–13 player table, one real phone plus bots).
 
 ## 1. Architecture
 

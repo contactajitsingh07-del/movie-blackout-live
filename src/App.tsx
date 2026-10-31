@@ -16,6 +16,12 @@ const Join = lazy(() => import('@/pages/Join'));
 const Play = lazy(() => import('@/pages/Play'));
 const Results = lazy(() => import('@/pages/Results'));
 const Display = lazy(() => import('@/pages/Display'));
+const GameInfo = lazy(() => import('@/pages/deck/GameInfo'));
+const NewSession = lazy(() => import('@/pages/deck/NewSession'));
+const HostSession = lazy(() => import('@/pages/deck/HostSession'));
+const PlaySession = lazy(() => import('@/pages/deck/PlaySession'));
+const DisplaySession = lazy(() => import('@/pages/deck/DisplaySession'));
+const League = lazy(() => import('@/pages/League'));
 
 function RequireHost({ children }: { children: ReactNode }) {
   const auth = useAuth();
@@ -48,6 +54,12 @@ export default function App() {
         <Route path="/play/:gameId" element={<Play />} />
         <Route path="/results/:gameId" element={<Results />} />
         <Route path="/display/:gameId" element={<RequireHost><Display /></RequireHost>} />
+        <Route path="/games/:gameId" element={<GameInfo />} />
+        <Route path="/host/deck/new/:gameId" element={<RequireHost><NewSession /></RequireHost>} />
+        <Route path="/host/deck/:id" element={<RequireHost><HostSession /></RequireHost>} />
+        <Route path="/play/deck/:id" element={<PlaySession />} />
+        <Route path="/display/deck/:id" element={<RequireHost><DisplaySession /></RequireHost>} />
+        <Route path="/league" element={<League />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

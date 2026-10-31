@@ -47,9 +47,9 @@ test('host signs up and creates a game from the question bank', async () => {
   await host.getByLabel('Work email').fill(`host-${Date.now()}@example.test`);
   await host.getByLabel('Password').fill('correct-horse-battery');
   await host.getByRole('button', { name: 'Create account' }).click();
-  await expect(host.getByRole('heading', { name: 'Your games' })).toBeVisible();
+  await expect(host.getByRole('heading', { name: 'Pick today’s game' })).toBeVisible();
 
-  await host.getByRole('link', { name: 'New game' }).click();
+  await host.getByRole('link', { name: 'New Movie Blackout' }).click();
   await expect(host.getByRole('heading', { name: 'New game' })).toBeVisible();
   await shot(host, '02-new-game');
   await host.getByLabel('Game title').fill('E2E Blackout');

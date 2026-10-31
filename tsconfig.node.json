@@ -15,5 +15,5 @@
     "noUnusedParameters": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "api/**/*.ts", "server/**/*.ts"]
+  "include": ["vite.config.ts", "vitest.config.ts", "api/**/*.ts", "server/**/*.ts", "shared/**/*.ts", "src/lib/normalize.ts"]
 }

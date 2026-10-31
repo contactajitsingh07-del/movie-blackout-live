@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { readLimited, validateImage } from './image-validation';
+import { readLimited, validateImage } from './image-validation.js';
 
 // POST /api/upload-image[?gameId=...]
 // Body: raw image bytes. Header: Authorization: Bearer <host access token>.

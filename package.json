@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:db": "vitest run --project db",
+    "test:api": "vitest run --project api",
     "test:e2e": "playwright test",
     "db:apply": "node scripts/apply-migrations.mjs",
     "seed:generate": "node scripts/generate-seed.mjs",
@@ -71,10 +72,12 @@
     "jsdom": "^26.1.0",
     "pg": "^8.23.1",
     "tailwindcss": "^4.1.11",
+    "topojson-client": "^3.1.0",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.71.1",
     "vite": "^6.3.5",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "world-atlas": "^2.0.2"
   },
   "engines": {
     "node": ">=20.11"

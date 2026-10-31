@@ -1,3 +1,5 @@
+import { DECK_ERRORS } from '@shared/deck/protocol';
+
 // Server error codes → plain-language guidance. Errors explain what happened
 // and what to do next.
 const MESSAGES: Record<string, string> = {
@@ -48,7 +50,7 @@ const MESSAGES: Record<string, string> = {
 
 export class AppError extends Error {
   constructor(public code: string, public detail?: string) {
-    super(MESSAGES[code] ?? code);
+    super(MESSAGES[code] ?? DECK_ERRORS[code] ?? code);
   }
 }
 
