@@ -37,9 +37,9 @@ export function JoinCard({ code, compact }: { code: string; compact?: boolean })
       <div className="w-fit rounded-2xl bg-white p-3 shadow-[0_0_60px_-10px_rgb(63_216_242/0.6)]">
         <QRCodeSVG value={url} size={compact ? 150 : 200} level="M" aria-label={`QR code for ${url}`} />
       </div>
-      <div className="grid gap-2">
-        <p className="text-sm font-semibold text-mist">Go to {env.publicOrigin.replace(/^https?:\/\//, '')}/join and enter</p>
-        <p className="display tabular text-[clamp(3.2rem,9vw,6rem)] font-black leading-none tracking-[0.12em] text-cyan" data-testid="room-code" aria-label={`Room code ${code.split('').join(' ')}`}>
+      <div className="grid min-w-0 gap-2">
+        <p className="text-sm font-semibold break-all text-mist">Go to {env.publicOrigin.replace(/^https?:\/\//, '')}/join and enter</p>
+        <p className="display tabular text-[clamp(2.6rem,5.5vw,5.5rem)] font-black leading-none tracking-[0.08em] break-all text-cyan" data-testid="room-code" aria-label={`Room code ${code.split('').join(' ')}`}>
           {code}
         </p>
         {!compact && (

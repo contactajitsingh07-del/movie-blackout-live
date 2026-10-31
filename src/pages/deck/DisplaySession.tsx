@@ -42,7 +42,7 @@ export default function DisplaySession() {
       <main className="grid gap-6 px-6 pb-10">
         {view.status === 'lobby' && (
           <div className="mx-auto grid w-full max-w-7xl gap-8 lg:grid-cols-[1.1fr_1fr]">
-            <Panel className="grid content-start gap-8 p-8">
+            <Panel className="grid min-w-0 content-start gap-8 p-8">
               <h1 className="display text-7xl font-black">{meta.name}</h1>
               <JoinCard code={view.code} compact />
               <ol className="grid gap-2 text-xl text-mist">
@@ -56,7 +56,7 @@ export default function DisplaySession() {
                 ))}
               </ol>
             </Panel>
-            <Panel className="p-8">
+            <Panel className="min-w-0 p-8">
               <LobbyPlayers view={view} />
             </Panel>
           </div>

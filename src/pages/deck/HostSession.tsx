@@ -82,19 +82,19 @@ export default function HostSession() {
 
         {view.status === 'lobby' && (
           <div className="grid gap-6 lg:grid-cols-2">
-            <Panel className="grid content-start gap-6 p-6 sm:p-8">
+            <Panel className="grid min-w-0 content-start gap-6 p-6 sm:p-8">
               <JoinCard code={view.code} />
               <div className="grid gap-2">
                 <Button size="lg" disabled={!enough} loading={busy === 'start'} onClick={() => run('start', () => deck.host({ type: 'start' }))} data-testid="start-session">
                   <Play className="size-5" aria-hidden /> Start {meta.name}
                 </Button>
                 <p className="text-sm text-mist">
-                  {enough ? `${view.players.length} player${view.players.length === 1 ? '' : 's'} ready.` : `Needs at least ${meta.minPlayers} players.`}{' '}
+                  {enough ? `${view.players.length} player${view.players.length === 1 ? '' : 's'} ready.` : `Needs at least ${meta.minPlayers} player${meta.minPlayers === 1 ? '' : 's'} to start.`}{' '}
                   {meta.lateJoin ? 'Latecomers can still join after you start.' : 'Nobody can join once it starts.'}
                 </p>
               </div>
             </Panel>
-            <Panel className="p-6 sm:p-8">
+            <Panel className="min-w-0 p-6 sm:p-8">
               <LobbyPlayers view={view} onKick={(pid, name) => setKick({ id: pid, name })} />
             </Panel>
           </div>
