@@ -173,7 +173,7 @@ function Dashboard({ email }: { email: string | null }) {
         <DeckSessions />
 
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="display text-4xl font-black">Movie Blackout games</h2>
+          <h2 className="display text-4xl font-black">Movie Blackout and Rebus Puzzles games</h2>
           <Button asChild>
             <Link to="/host/games/new">
               <Plus className="size-5" aria-hidden /> New Movie Blackout
@@ -186,9 +186,9 @@ function Dashboard({ email }: { email: string | null }) {
         {games.data?.length === 0 && (
           <Panel className="grid justify-items-start gap-3 p-8">
             <Clapperboard className="size-8 text-cyan" aria-hidden />
-            <h2 className="display text-4xl font-extrabold">No Movie Blackout games yet</h2>
+            <h2 className="display text-4xl font-extrabold">No Movie Blackout or Rebus Puzzles games yet</h2>
             <p className="max-w-prose text-mist">
-              A new game starts with all 20 Movie Blackout cases. You can edit, reorder or add questions before you open the lobby.
+              Movie Blackout starts with 20 questions and Rebus Puzzles starts with 30. You can edit, reorder or add questions before you open the lobby.
             </p>
             <Button asChild>
               <Link to="/host/games/new">Create your first game</Link>

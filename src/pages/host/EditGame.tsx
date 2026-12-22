@@ -6,7 +6,7 @@ import { AlertTriangle, CheckCircle2, Download, Eye, FileUp, Library, Lock, Plus
 import { api } from '@/lib/api';
 import { describeError } from '@/lib/errors';
 import { downloadText } from '@/lib/csv';
-import { exportQuestionSet, parseQuestionSet, questionSchema, type QuestionData } from '@/lib/validation';
+import { exportQuestionSet, parseQuestionSet, questionMatchesGame, questionSchema, type QuestionData } from '@/lib/validation';
 import type { QuestionRow } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Textarea } from '@/components/ui/field';
@@ -16,7 +16,7 @@ import { FullPageSpinner, StatusScreen } from '@/components/ui/status-screen';
 import { TopBar } from '@/components/layout/top-bar';
 import { SettingsFields, useSettingsForm, type SettingsValues } from '@/components/host/settings-fields';
 import { QuestionList } from '@/components/host/question-list';
-import { EMPTY_QUESTION, QuestionEditor, toInput } from '@/components/host/question-editor';
+import { EMPTY_REBUS_QUESTION, EMPTY_QUESTION, QuestionEditor, toInput } from '@/components/host/question-editor';
 import { PreviewDialog } from '@/components/host/preview-dialog';
 import { BankPicker } from '@/components/host/bank-picker';
 
@@ -40,6 +40,7 @@ function Editor({ gameId }: { gameId: string }) {
   const questions = useQuery({ queryKey: ['game-questions', gameId], queryFn: () => api.listGameQuestions(gameId) });
   const validation = useQuery({ queryKey: ['validate', gameId], queryFn: () => api.validateGame(gameId) });
   const g = game.data!;
+  const rebus = g.game_type === 'rebus';
   const locked = !['draft', 'lobby'].includes(g.status);
 
   const settings = useSettingsForm(g.settings as Partial<SettingsValues>);
@@ -118,9 +119,12 @@ function Editor({ gameId }: { gameId: string }) {
   }
 
   async function importFile(file: File) {
-    const res = parseQuestionSet(await file.text());
-    if (!res.ok) return setImportErrors(res.errors);
     try {
+      const res = parseQuestionSet(await file.text());
+      if (!res.ok) return setImportErrors(res.errors);
+      if (res.questions.some((q) => !questionMatchesGame(q, g.game_type))) {
+        return setImportErrors([`Choose a question set for ${rebus ? 'Rebus Puzzles' : 'Movie Blackout'}.`]);
+      }
       let pos = questions.data?.length ?? 0;
       for (const q of res.questions) await api.insertGameQuestion(gameId, q as Omit<QuestionRow, 'id'>, ++pos);
       toast.success(`Imported ${res.questions.length} question${res.questions.length === 1 ? '' : 's'}`);
@@ -254,7 +258,7 @@ function Editor({ gameId }: { gameId: string }) {
       <QuestionEditor
         open={!!editing}
         onOpenChange={(o) => !o && setEditing(null)}
-        initial={editing?.row ? toInput(editing.row) : EMPTY_QUESTION}
+        initial={editing?.row ? toInput(editing.row) : rebus ? EMPTY_REBUS_QUESTION : EMPTY_QUESTION}
         onSave={saveQuestion}
         gameId={gameId}
         defaultTimer={g.settings.default_timer_seconds}
@@ -279,7 +283,7 @@ function Editor({ gameId }: { gameId: string }) {
         onConfirm={() => toDelete && remove.mutate(toDelete)}
       />
       <Dialog open={bankOpen} onOpenChange={setBankOpen} title="Add from the question bank" description="Selected questions are copied to the end of this game." wide>
-        {bank.isLoading ? <FullPageSpinner /> : <BankPicker bank={bank.data ?? []} selected={bankSel} onChange={setBankSel} />}
+        {bank.isLoading ? <FullPageSpinner /> : <BankPicker bank={(bank.data ?? []).filter((q) => questionMatchesGame(q, g.game_type))} selected={bankSel} onChange={setBankSel} rebus={rebus} />}
         <div className="mt-4 flex justify-end">
           <Button onClick={() => addFromBank.mutate()} disabled={!bankSel.length} loading={addFromBank.isPending}>
             Add {bankSel.length || ''} question{bankSel.length === 1 ? '' : 's'}

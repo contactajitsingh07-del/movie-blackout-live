@@ -19,7 +19,7 @@ const MESSAGES: Record<string, string> = {
   round_paused: 'The host paused the game. Your answer was not sent; submit again when the timer resumes.',
   round_not_found: 'That question is no longer active.',
   not_a_participant: 'You are not part of this game. Join with the room code first.',
-  invalid_answer: 'Type a movie title (up to 120 characters).',
+  invalid_answer: 'Enter an answer up to 120 characters long.',
   already_submitted: 'Your answer is locked in for this question.',
   too_many_changes: 'You have changed this answer too many times. Your last answer stands.',
   hints_disabled: 'Hints are turned off for this game.',

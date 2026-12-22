@@ -49,6 +49,7 @@ function pct(n: number, d: number) {
 function ResultsView({ r }: { r: ResultsT }) {
   const winner = r.players.find((p) => p.rank === 1 && p.total > 0);
   const me = r.players.find((p) => p.participant_id === r.me);
+  const showMovieStats = r.questions.some((q) => q.industry !== 'Rebus');
   const fired = useRef(false);
 
   useEffect(() => {
@@ -78,7 +79,7 @@ function ResultsView({ r }: { r: ResultsT }) {
       <main className="mx-auto grid max-w-6xl gap-8 px-4 pb-20 sm:px-6">
         <header className="grid gap-2 text-center">
           <p className="text-mist">
-            {r.game.title}. {r.game.scored_count} of {r.game.question_count} cases scored
+            {r.game.title}. {r.game.scored_count} of {r.game.question_count} questions scored
             {r.game.end_reason === 'ended_by_host' ? ' (the host ended the game early)' : ''}.
           </p>
           <h1 className="display text-6xl font-black sm:text-7xl" data-testid="winner">
@@ -89,7 +90,7 @@ function ResultsView({ r }: { r: ResultsT }) {
 
         {r.players.length > 0 && <Podium rows={r.players} />}
 
-        {me && <MySummary me={me} r={r} />}
+        {me && <MySummary me={me} r={r} showMovieStats={showMovieStats} />}
 
         <Panel className="overflow-hidden p-0">
           <h2 className="display px-5 pt-5 text-3xl font-extrabold">Final leaderboard</h2>
@@ -104,8 +105,10 @@ function ResultsView({ r }: { r: ResultsT }) {
                   <th scope="col" className="px-3 py-2 text-right font-semibold">Accuracy</th>
                   <th scope="col" className="px-3 py-2 text-right font-semibold">Avg time</th>
                   <th scope="col" className="px-3 py-2 text-right font-semibold">Best streak</th>
-                  <th scope="col" className="px-3 py-2 text-right font-semibold">Hollywood</th>
-                  <th scope="col" className="px-3 py-2 text-right font-semibold">Bollywood</th>
+                  {showMovieStats && <>
+                    <th scope="col" className="px-3 py-2 text-right font-semibold">Hollywood</th>
+                    <th scope="col" className="px-3 py-2 text-right font-semibold">Bollywood</th>
+                  </>}
                 </tr>
               </thead>
               <tbody>
@@ -120,8 +123,10 @@ function ResultsView({ r }: { r: ResultsT }) {
                     <td className="tabular px-3 py-2.5 text-right">{p.accuracy === null ? '—' : `${Math.round(p.accuracy)}%`}</td>
                     <td className="tabular px-3 py-2.5 text-right">{formatDuration(p.avg_correct_ms)}</td>
                     <td className="tabular px-3 py-2.5 text-right">{p.best_streak}</td>
-                    <td className="tabular px-3 py-2.5 text-right">{pct(p.hollywood_correct, p.hollywood_total)}</td>
-                    <td className="tabular px-3 py-2.5 text-right">{pct(p.bollywood_correct, p.bollywood_total)}</td>
+                    {showMovieStats && <>
+                      <td className="tabular px-3 py-2.5 text-right">{pct(p.hollywood_correct, p.hollywood_total)}</td>
+                      <td className="tabular px-3 py-2.5 text-right">{pct(p.bollywood_correct, p.bollywood_total)}</td>
+                    </>}
                   </tr>
                 ))}
               </tbody>
@@ -131,7 +136,7 @@ function ResultsView({ r }: { r: ResultsT }) {
 
         <div className="grid gap-6 lg:grid-cols-2">
           <Panel className="grid content-start gap-3 p-5">
-            <h2 className="display text-3xl font-extrabold">Toughest cases</h2>
+            <h2 className="display text-3xl font-extrabold">Toughest questions</h2>
             <ol className="grid gap-2">
               {r.hardest.map((q) => (
                 <li key={q.position} className="grid grid-cols-[1fr_auto] items-center gap-3 rounded-xl bg-white/[0.03] p-3">
@@ -145,7 +150,7 @@ function ResultsView({ r }: { r: ResultsT }) {
             </ol>
           </Panel>
           <Panel className="grid content-start gap-3 p-5">
-            <h2 className="display text-3xl font-extrabold">Every case</h2>
+            <h2 className="display text-3xl font-extrabold">Every question</h2>
             <ul className="grid max-h-[28rem] gap-1.5 overflow-y-auto pr-1">
               {r.questions.map((q) => (
                 <li key={q.position} className="grid grid-cols-[2rem_1fr_auto] items-center gap-2 text-sm">
@@ -162,7 +167,7 @@ function ResultsView({ r }: { r: ResultsT }) {
   );
 }
 
-function MySummary({ me, r }: { me: ResultsPlayer; r: ResultsT }) {
+function MySummary({ me, r, showMovieStats }: { me: ResultsPlayer; r: ResultsT; showMovieStats: boolean }) {
   return (
     <Panel className="grid gap-5 p-5 sm:p-6" data-testid="my-summary">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -175,8 +180,10 @@ function MySummary({ me, r }: { me: ResultsPlayer; r: ResultsT }) {
           ['Accuracy', me.accuracy === null ? '—' : `${Math.round(me.accuracy)}%`],
           ['Avg correct time', formatDuration(me.avg_correct_ms)],
           ['Best streak', String(me.best_streak)],
-          ['Hollywood', pct(me.hollywood_correct, me.hollywood_total)],
-          ['Bollywood', pct(me.bollywood_correct, me.bollywood_total)],
+          ...(showMovieStats ? [
+            ['Hollywood', pct(me.hollywood_correct, me.hollywood_total)],
+            ['Bollywood', pct(me.bollywood_correct, me.bollywood_total)],
+          ] : []),
           ['Hints used', String(me.hints_used)],
           ['Bonus points', String(me.bonus)],
         ].map(([k, v]) => (

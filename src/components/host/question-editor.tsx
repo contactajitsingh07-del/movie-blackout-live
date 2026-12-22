@@ -3,7 +3,7 @@ import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2, Plus, Trash2, XCircle } from 'lucide-react';
 import { questionSchema, type QuestionData, type QuestionInput } from '@/lib/validation';
-import { matchAnswer } from '@/lib/normalize';
+import { matchAnswer, matchRebusAnswer } from '@/lib/normalize';
 import type { QuestionRow } from '@/lib/types';
 import { Dialog } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -35,6 +35,13 @@ export const EMPTY_QUESTION: QuestionInput = {
   time_limit_seconds: null,
   explanation_bonus_points: 20,
   attribution: '',
+};
+
+export const EMPTY_REBUS_QUESTION: QuestionInput = {
+  ...EMPTY_QUESTION,
+  industry: 'Rebus',
+  meme_format: 'Visual rebus',
+  clues: [{ label: '', text: '' }],
 };
 
 export function toInput(q: QuestionRow): QuestionInput {
@@ -98,9 +105,13 @@ export function QuestionEditor({
   }, [open, initial, reset]);
 
   const e = formState.errors;
+  const rebus = initial.industry === 'Rebus';
   const title_ = watch('movie_title');
   const aliases = watch('accepted_answers');
-  const probeMatch = useMemo(() => (probe.trim() ? matchAnswer(probe, title_ ?? '', aliases ?? []) : undefined), [probe, title_, aliases]);
+  const probeMatch = useMemo(() => {
+    const match = rebus ? matchRebusAnswer : matchAnswer;
+    return probe.trim() ? match(probe, title_ ?? '', aliases ?? []) : undefined;
+  }, [probe, title_, aliases, rebus]);
   const image = {
     image_source: watch('image_source'),
     image_path: watch('image_path') ?? null,
@@ -122,18 +133,18 @@ export function QuestionEditor({
   const errorCount = Object.keys(e).length;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={title} description="The movie title, aliases, hint and explanation stay private until the reveal." wide>
+    <Dialog open={open} onOpenChange={onOpenChange} title={title} description="The answer, aliases, hint and explanation stay private until the reveal." wide>
       <form onSubmit={submit} className="grid gap-6" noValidate>
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="grid content-start gap-4">
-            <Field label="Movie title (the answer)" htmlFor="q-title" error={e.movie_title?.message}>
-              <Input id="q-title" aria-invalid={!!e.movie_title} {...register('movie_title')} placeholder="The Lord of the Rings: The Fellowship of the Ring" />
+            <Field label={rebus ? 'Answer word or phrase' : 'Movie title (the answer)'} htmlFor="q-title" error={e.movie_title?.message}>
+              <Input id="q-title" aria-invalid={!!e.movie_title} {...register('movie_title')} placeholder={rebus ? 'Think outside the box' : 'The Lord of the Rings: The Fellowship of the Ring'} />
             </Field>
             <Field
               label="Accepted variants"
               htmlFor="q-aliases"
               error={e.accepted_answers?.message ?? e.accepted_answers?.root?.message}
-              hint="One per line. Case, spacing, punctuation and a leading “The” are ignored automatically."
+              hint={rebus ? 'One per line. Capitalization, punctuation, and articles such as “a,” “an,” and “the” are handled automatically.' : 'One per line. Case, spacing, punctuation and a leading “The” are ignored automatically.'}
             >
               <Textarea
                 id="q-aliases"
@@ -146,7 +157,7 @@ export function QuestionEditor({
                     { shouldValidate: true, shouldDirty: true },
                   );
                 }}
-                placeholder={'LOTR\nLord of the Rings: The Fellowship of the Ring'}
+                placeholder={rebus ? 'Think out of the box' : 'LOTR\nLord of the Rings: The Fellowship of the Ring'}
               />
             </Field>
             <div className="grid gap-1.5 rounded-xl bg-white/[0.04] p-3 ring-1 ring-white/10">
@@ -167,7 +178,7 @@ export function QuestionEditor({
               )}
             </div>
 
-            <fieldset className="grid gap-2">
+            {!rebus && <fieldset className="grid gap-2">
               <legend className="mb-1.5 text-sm font-semibold">Industry</legend>
               <Controller
                 control={control}
@@ -197,7 +208,7 @@ export function QuestionEditor({
                 )}
               />
               {e.industry && <p className="text-sm text-wrong">{e.industry.message}</p>}
-            </fieldset>
+            </fieldset>}
 
             <div className="grid grid-cols-2 gap-3">
               <Field label="Difficulty" htmlFor="q-diff">
@@ -233,36 +244,46 @@ export function QuestionEditor({
           </div>
 
           <div className="grid content-start gap-4">
-            <Field label="Meme format" htmlFor="q-format" error={e.meme_format?.message} hint="Also shown on the fallback card if the image can’t load.">
-              <Input id="q-format" aria-invalid={!!e.meme_format} {...register('meme_format')} placeholder="Distracted Boyfriend" />
-            </Field>
-            <Field label="Case headline" htmlFor="q-teaser" error={e.teaser?.message} hint="Optional one-liner, e.g. “A village gets a very bad offer”.">
-              <Input id="q-teaser" {...register('teaser')} />
-            </Field>
+            {!rebus && <>
+              <Field label="Meme format" htmlFor="q-format" error={e.meme_format?.message} hint="Also shown on the fallback card if the image can’t load.">
+                <Input id="q-format" aria-invalid={!!e.meme_format} {...register('meme_format')} placeholder="Distracted Boyfriend" />
+              </Field>
+              <Field label="Case headline" htmlFor="q-teaser" error={e.teaser?.message} hint="Optional one-liner, e.g. “A village gets a very bad offer”.">
+                <Input id="q-teaser" {...register('teaser')} />
+              </Field>
+            </>}
             <div className="grid gap-1.5">
-              <span className="text-sm font-semibold">Meme image</span>
+              <span className="text-sm font-semibold">{rebus ? 'Puzzle image' : 'Meme image'}</span>
               <ImageField
                 value={image}
                 memeFormat={watch('meme_format') ?? ''}
                 gameId={gameId}
                 error={e.image_path?.message}
+                rebus={rebus}
                 onChange={(v) => {
                   for (const [k, val] of Object.entries(v)) setValue(k as keyof QuestionInput, val as never, { shouldValidate: true, shouldDirty: true });
+                  if (rebus && v.image_alt) setValue('clues.0.text', v.image_alt, { shouldValidate: true, shouldDirty: true });
                 }}
               />
             </div>
-            <Field label="Image description (alt text)" htmlFor="q-alt" error={e.image_alt?.message} hint="Describe what’s in the picture without giving away the movie.">
-              <Textarea id="q-alt" className="min-h-16" {...register('image_alt')} />
-            </Field>
+            {(!rebus || image.image_source !== 'none') && (
+              <Field label={rebus ? 'Puzzle description' : 'Image description (alt text)'} htmlFor="q-alt" error={e.image_alt?.message} hint={rebus ? 'Describe the arrangement without giving away the phrase. This text is also used if the image fails to load.' : 'Describe what’s in the picture without giving away the movie.'}>
+                <Textarea id="q-alt" className="min-h-16" {...register('image_alt', {
+                  onChange: (event) => {
+                    if (rebus) setValue('clues.0.text', event.target.value, { shouldValidate: true, shouldDirty: true });
+                  },
+                })} />
+              </Field>
+            )}
             <Field label="Image source or credit" htmlFor="q-attr" error={e.attribution?.message}>
               <Input id="q-attr" {...register('attribution')} />
             </Field>
           </div>
         </div>
 
-        <fieldset className="grid gap-3">
-          <legend className="display mb-2 text-2xl font-extrabold">Clues</legend>
-          {e.clues?.message && <p className="text-sm text-wrong">{e.clues.message}</p>}
+        {(!rebus || image.image_source === 'none') && <fieldset className="grid gap-3">
+          <legend className="display mb-2 text-2xl font-extrabold">{rebus ? 'Text clues' : 'Clues'}</legend>
+          {(e.clues?.message ?? e.clues?.root?.message) && <p className="text-sm text-wrong">{e.clues?.message ?? e.clues?.root?.message}</p>}
           {clues.fields.map((f, i) => (
             <div key={f.id} className="grid gap-2 rounded-xl bg-white/[0.03] p-3 ring-1 ring-white/10 sm:grid-cols-[10rem_1fr_auto] sm:items-start">
               <Input aria-label={`Clue ${i + 1} label`} placeholder={`Clue ${i + 1}`} {...register(`clues.${i}.label`)} />
@@ -284,11 +305,11 @@ export function QuestionEditor({
             <Button type="button" variant="secondary" size="sm" disabled={clues.fields.length >= 6} onClick={() => clues.append({ label: '', text: '' })}>
               <Plus className="size-4" aria-hidden /> Add clue
             </Button>
-            <Field label="Emoji clue (optional)" htmlFor="q-emoji" error={e.emoji_clue?.message} className="min-w-48 flex-1">
+            {!rebus && <Field label="Emoji clue (optional)" htmlFor="q-emoji" error={e.emoji_clue?.message} className="min-w-48 flex-1">
               <Input id="q-emoji" {...register('emoji_clue')} />
-            </Field>
+            </Field>}
           </div>
-        </fieldset>
+        </fieldset>}
 
         <div className="sticky -bottom-6 z-10 -mx-6 -mb-6 flex flex-wrap items-center justify-between gap-3 rounded-b-[var(--radius-panel)] border-t border-white/10 bg-[#141a33] px-6 py-4">
           <p className={cn('text-sm', errorCount ? 'text-wrong' : 'text-fog')} aria-live="polite">

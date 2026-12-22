@@ -11,10 +11,12 @@ export function BankPicker({
   bank,
   selected,
   onChange,
+  rebus = false,
 }: {
   bank: QuestionRow[];
   selected: string[];
   onChange: (ids: string[]) => void;
+  rebus?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const [industry, setIndustry] = useState<'all' | 'Hollywood' | 'Bollywood'>('all');
@@ -34,15 +36,15 @@ export function BankPicker({
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-56 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fog" aria-hidden />
-          <Input aria-label="Search questions" placeholder="Search titles or meme formats" className="pl-9" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <Input aria-label="Search questions" placeholder={rebus ? 'Search answers' : 'Search titles or meme formats'} className="pl-9" value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
-        <div className="flex gap-1" role="group" aria-label="Filter by industry">
+        {!rebus && <div className="flex gap-1" role="group" aria-label="Filter by industry">
           {(['all', 'Hollywood', 'Bollywood'] as const).map((v) => (
             <Button key={v} type="button" size="sm" variant={industry === v ? 'secondary' : 'ghost'} aria-pressed={industry === v} onClick={() => setIndustry(v)}>
               {v === 'all' ? 'All' : v}
             </Button>
           ))}
-        </div>
+        </div>}
       </div>
       <div className="flex items-center justify-between text-sm text-mist">
         <span aria-live="polite">{selected.length} selected</span>

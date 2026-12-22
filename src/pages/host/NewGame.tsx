@@ -11,20 +11,24 @@ import { FullPageSpinner } from '@/components/ui/status-screen';
 import { TopBar } from '@/components/layout/top-bar';
 import { SettingsFields, useSettingsForm } from '@/components/host/settings-fields';
 import { BankPicker } from '@/components/host/bank-picker';
+import { questionMatchesGame } from '@/lib/validation';
+import { CATALOG } from '@shared/deck/catalog';
+import type { BlackoutGameId } from '@shared/deck/protocol';
 
-export default function NewGame() {
+export default function NewGame({ gameType = 'movie-blackout' }: { gameType?: BlackoutGameId }) {
   const navigate = useNavigate();
   const bank = useQuery({ queryKey: ['bank'], queryFn: api.listBank });
   const settings = useSettingsForm();
-  const [title, setTitle] = useState('Movie Blackout');
+  const [title, setTitle] = useState(CATALOG[gameType].name);
   const [description, setDescription] = useState('');
   const [selected, setSelected] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    // Default selection: the 20 built-in cases in deck order.
-    if (bank.data && selected === null) setSelected(bank.data.filter((q) => !q.owner_id).map((q) => q.id));
-  }, [bank.data, selected]);
+    if (bank.data && selected === null) {
+      setSelected(bank.data.filter((q) => !q.owner_id && questionMatchesGame(q, gameType)).map((q) => q.id));
+    }
+  }, [bank.data, gameType, selected]);
 
   const titleError = title.trim().length === 0 ? 'Give the game a title' : title.length > 120 ? 'Keep the title under 120 characters' : undefined;
 
@@ -33,7 +37,7 @@ export default function NewGame() {
     if (!selected?.length) return toast.error('Pick at least one question.');
     setBusy(true);
     try {
-      const id = await api.createGame(title.trim(), description.trim() || null, values, selected);
+      const id = await api.createGame(title.trim(), description.trim() || null, values, selected, gameType);
       toast.success('Draft saved');
       navigate(`/host/games/${id}/edit`);
     } catch (e) {
@@ -55,7 +59,7 @@ export default function NewGame() {
       <main className="mx-auto grid max-w-7xl gap-8 px-4 pb-24 sm:px-6">
         <div>
           <h1 className="display text-6xl font-black">New game</h1>
-          <p className="mt-2 max-w-prose text-mist">Choose the cases and rules. After you create the draft you can edit questions, upload images and preview the player screen.</p>
+          <p className="mt-2 max-w-prose text-mist">Choose the questions and rules. After you create the draft you can edit questions and preview the player screen.</p>
         </div>
         <form onSubmit={create} className="grid gap-6 lg:grid-cols-[1fr_1.1fr]" noValidate>
           <div className="grid content-start gap-6">
@@ -77,7 +81,7 @@ export default function NewGame() {
               {bank.isError ? (
                 <p className="text-wrong">{describeError(bank.error)}</p>
               ) : (
-                <BankPicker bank={bank.data ?? []} selected={selected ?? []} onChange={setSelected} />
+                <BankPicker bank={(bank.data ?? []).filter((q) => questionMatchesGame(q, gameType))} selected={selected ?? []} onChange={setSelected} rebus={gameType === 'rebus'} />
               )}
             </Panel>
             <div className="flex flex-wrap items-center justify-end gap-3">

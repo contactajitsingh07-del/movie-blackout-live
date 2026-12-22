@@ -30,6 +30,42 @@ describe('question screen payload', () => {
     expect(st.game.question_count).toBe(20);
     expect(new Date(st.round.ends_at).getTime() - new Date(st.round.started_at).getTime()).toBe(45_000);
   });
+
+  it('loads only the 30 Rebus Puzzles questions and scores their answers through the same engine', async () => {
+    const { gameId, players, roomCode } = await setupGame({ gameType: 'rebus', players: 2, start: true });
+    const [first, second] = players;
+    const [pack] = await sql(`select array_agg(image_path order by position) as images,
+      bool_and(industry = 'Rebus') as rebus_only
+      from public.game_questions where game_id = $1`, [gameId]);
+    const order = [1, 26, 39, 24, 3, 43, 27, 33, 31, 32, 11, 41, 29, 45, 2, 37, 44, 13, 42, 35, 36, 38, 34, 23, 9, 4, 40, 14, 28, 8];
+    expect(pack).toEqual({
+      images: order.map((number) => `/assets/rebus/rebus-${String(number).padStart(2, '0')}${number <= 30 ? '-mono' : ''}.png`),
+      rebus_only: true,
+    });
+    expect(await rpc(first, 'lookup_room', { p_room_code: roomCode })).toMatchObject({ game_type: 'rebus' });
+
+    const before = await state(first, gameId);
+    expect(before.round.question.image).toMatchObject({ source: 'asset', path: '/assets/rebus/rebus-01-mono.png' });
+    expect(before.round.question.clues).toEqual([{ text: expect.stringContaining('THINK sits to the left of an empty square') }]);
+    expect(before.round.reveal).toBeUndefined();
+    expect(JSON.stringify(before)).not.toContain('Think out of the box');
+    expect(await submit(first, before.round.id, 'in the box')).toMatchObject({ ok: true, revision: 1 });
+    expect((await state(first, gameId)).round.my_submission).toMatchObject({ is_correct: false, revision: 1 });
+    expect((await state(second, gameId)).round.my_submission).toBeNull();
+    expect(await submit(first, before.round.id, 'THINK OUTSIDE THE BOX!')).toMatchObject({ ok: true, revision: 2 });
+    const correct = await state(first, gameId);
+    expect(correct.round.my_submission).toMatchObject({ is_correct: true, revision: 2 });
+    expect(correct.round.reveal).toBeUndefined();
+    expect(correct.round.my_result).toBeUndefined();
+    expect(correct.me.total).toBe(0);
+    expect(await rpc(second, 'use_hint', { p_round_id: before.round.id })).toMatchObject({ ok: true });
+    expect(await submit(second, before.round.id, 'think out of box')).toMatchObject({ ok: true });
+
+    await expireRound(before.round.id);
+    const after = await state(first, gameId);
+    expect(after.round.reveal.movie_title).toBe('Think out of the box');
+    expect(after.leaderboard).toMatchObject([{ total: 100, rank: 1 }, { total: 60, rank: 2 }]);
+  });
 });
 
 describe('submissions & scoring', () => {
@@ -48,6 +84,7 @@ describe('submissions & scoring', () => {
     // Waiting state: submission recorded, no correctness leaked.
     const mid = await state(p3, s.gameId);
     expect(mid.round.my_submission).toMatchObject({ answer: 'Inception', locked: false });
+    expect(mid.round.my_submission).not.toHaveProperty('is_correct');
     expect(mid.round.my_result).toBeUndefined();
 
     await expireRound(r.id);

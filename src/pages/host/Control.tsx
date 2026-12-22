@@ -152,7 +152,7 @@ export default function Control() {
 
           {round && (round.status === 'revealed' || round.status === 'closed') && (
             <Panel solid className="p-5">
-              <BlackoutReveal title={round.reveal?.movie_title ?? null} explanation={round.reveal?.explanation} />
+              <BlackoutReveal title={round.reveal?.movie_title ?? null} explanation={round.reveal?.explanation} answerLabel={round.question.industry === 'Rebus' ? 'The answer was' : undefined} />
             </Panel>
           )}
 

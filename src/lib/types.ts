@@ -1,7 +1,9 @@
 // Shapes returned by the database RPCs. Kept in one place so every screen
 // renders exactly what the server sends — nothing more.
 
-export type Industry = 'Hollywood' | 'Bollywood';
+import type { BlackoutGameId } from '@shared/deck/protocol';
+
+export type Industry = 'Hollywood' | 'Bollywood' | 'Rebus';
 export type Difficulty = 'Easy' | 'Medium' | 'Hard' | 'Expert';
 export type GameStatus = 'draft' | 'lobby' | 'in_progress' | 'paused' | 'completed' | 'cancelled';
 export type RoundStatus = 'open' | 'paused' | 'closed' | 'revealed' | 'void';
@@ -77,7 +79,7 @@ export type RoundState = {
   submission_count: number;
   question: PublicQuestion;
   reveal?: { movie_title: string; explanation: string | null };
-  my_submission?: { answer: string; submitted_at: string; revision: number; locked: boolean } | null;
+  my_submission?: { answer: string; submitted_at: string; revision: number; locked: boolean; is_correct?: boolean } | null;
   my_hint?: string | null;
   my_result?: { answered: boolean; is_correct: boolean; points: number };
 };
@@ -190,6 +192,7 @@ export type QuestionRow = {
 
 export type GameRow = {
   id: string;
+  game_type: BlackoutGameId;
   room_code: string;
   host_id: string;
   title: string;

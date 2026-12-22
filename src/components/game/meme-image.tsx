@@ -15,12 +15,14 @@ export function MemeImage({
   gameId,
   className,
   priority,
+  fallbackClue,
 }: {
   image: ImageRef;
   memeFormat: string;
   gameId?: string;
   className?: string;
   priority?: boolean;
+  fallbackClue?: string;
 }) {
   const src = imageUrl(image);
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>(src ? 'loading' : 'error');
@@ -47,7 +49,7 @@ export function MemeImage({
           key={retrySrc}
           src={retrySrc}
           alt={image.alt ?? memeFormat}
-          className={cn('size-full object-cover transition-opacity duration-300', status === 'loaded' ? 'opacity-100' : 'opacity-0')}
+          className={cn('size-full transition-opacity duration-300', fallbackClue ? 'object-contain' : 'object-cover', status === 'loaded' ? 'opacity-100' : 'opacity-0')}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
           {...{ fetchpriority: priority ? 'high' : 'auto' }}
@@ -61,9 +63,11 @@ export function MemeImage({
       {status === 'error' && (
         <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_30%_20%,rgb(139_108_255/0.25),transparent_55%),radial-gradient(circle_at_80%_90%,rgb(63_216_242/0.18),transparent_50%)] p-4 text-center">
           <div className="grid justify-items-center gap-2">
-            <Film className="size-10 text-cyan" aria-hidden />
-            <p className="display text-2xl font-extrabold sm:text-3xl">{memeFormat}</p>
-            <p className="text-sm text-mist">{src ? 'The meme image didn’t load. The clues below are all you need.' : 'This case is clue-only.'}</p>
+            {fallbackClue ? <p className="text-sm font-semibold text-ink sm:text-lg">{fallbackClue}</p> : <>
+              <Film className="size-10 text-cyan" aria-hidden />
+              <p className="display text-2xl font-extrabold sm:text-3xl">{memeFormat}</p>
+              <p className="text-sm text-mist">{src ? 'The meme image didn’t load. The clues below are all you need.' : 'This case is clue-only.'}</p>
+            </>}
             {src && (
               <button
                 type="button"

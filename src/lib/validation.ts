@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { answerKey } from './normalize';
+import type { BlackoutGameId } from '@shared/deck/protocol';
+import type { Industry } from './types';
 
 // Client-side mirror of the database constraints, used for live validation in
 // the editor and for JSON import. The database re-checks everything.
@@ -25,17 +27,17 @@ export const clueSchema = z.object({
   text: trimmed(1, 500, 'Clue text'),
 });
 
-export const industrySchema = z.enum(['Hollywood', 'Bollywood'], {
-  errorMap: () => ({ message: 'Choose Hollywood or Bollywood' }),
+export const industrySchema = z.enum(['Hollywood', 'Bollywood', 'Rebus'], {
+  errorMap: () => ({ message: 'Choose Hollywood, Bollywood, or Rebus' }),
 });
 export const difficultySchema = z.enum(['Easy', 'Medium', 'Hard', 'Expert']);
 
-const ASSET_RE = /^\/assets\/memes\/[a-z0-9-]{1,60}\.(webp|avif|png|jpg)$/;
+const ASSET_RE = /^\/assets\/(?:memes|rebus)\/[a-z0-9-]{1,60}\.(webp|avif|png|jpg)$/;
 const STORAGE_RE = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)$/;
 
 export const questionSchema = z
   .object({
-    movie_title: trimmed(1, 200, 'Movie title').refine((v) => answerKey(v) !== '', 'The title needs letters or numbers'),
+    movie_title: trimmed(1, 200, 'Answer').refine((v) => answerKey(v) !== '', 'The answer needs letters or numbers'),
     industry: industrySchema,
     difficulty: difficultySchema.default('Hard'),
     meme_format: trimmed(1, 120, 'Meme format'),
@@ -79,6 +81,10 @@ export const questionSchema = z
 
 export type QuestionInput = z.input<typeof questionSchema>;
 export type QuestionData = z.output<typeof questionSchema>;
+
+export function questionMatchesGame(question: { industry: Industry }, gameType: BlackoutGameId) {
+  return (question.industry === 'Rebus') === (gameType === 'rebus');
+}
 
 export const settingsSchema = z
   .object({

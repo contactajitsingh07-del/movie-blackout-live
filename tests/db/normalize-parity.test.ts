@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { answerKey, matchAnswer, normalizeAnswer } from '../../src/lib/normalize';
+import { answerKey, matchAnswer, matchRebusAnswer, normalizeAnswer } from '../../src/lib/normalize';
 import { closeDb, sql } from './harness';
 
 const FIXTURES = [
@@ -56,6 +56,19 @@ describe('answer normalization parity (SQL ⇄ TypeScript)', () => {
         ]);
         expect(matchAnswer(a, q.movie_title, q.accepted_answers)).toBe(db!.m);
       }
+    }
+  });
+
+  it('agrees on article variants for rebus phrases', async () => {
+    for (const [answer, title, aliases] of [
+      ['think out of box', 'Think outside the box', ['Think out of the box']],
+      ['  Once in BLUE moon!', 'Once in a blue moon', []],
+      ['read the lines', 'Read between the lines', []],
+      ['LOOK FOR EXIT', 'Look for an exit', []],
+      ['a the an', 'an a the', []],
+    ] as const) {
+      const [db] = await sql<{ m: string | null }>('select private.match_rebus_answer($1, $2, $3) as m', [answer, title, aliases]);
+      expect(matchRebusAnswer(answer, title, aliases)).toBe(db!.m);
     }
   });
 });

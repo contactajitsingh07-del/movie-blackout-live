@@ -12,7 +12,7 @@ import { TopBar } from '@/components/layout/top-bar';
 import { deckApi } from '@/deck/api';
 import { GameIcon } from '@/deck/components/kit';
 import { CATALOG } from '@shared/deck/catalog';
-import type { DeckGameId } from '@shared/deck/protocol';
+import type { CatalogGameId } from '@shared/deck/protocol';
 
 const RULES = [
   'Play solo. Every player answers the same case at the same time.',
@@ -21,7 +21,7 @@ const RULES = [
   'No searching. IMDb, Google and the colleague who has seen every film are all off limits.',
 ];
 
-type Room = { code: string; title: string; status: string; playerCount: number; deck?: { id: string; gameId: DeckGameId } };
+type Room = { code: string; title: string; status: string; playerCount: number; gameId: CatalogGameId; deck: boolean };
 
 export default function Join() {
   const params = useParams<{ code?: string }>();
@@ -41,7 +41,7 @@ export default function Join() {
     setError(null);
     try {
       await ensurePlayerSession();
-      // Deck games first, then Movie Blackout rooms (codes never collide).
+      // Deck sessions first, then rooms backed by the Blackout engine.
       let deck: Awaited<ReturnType<typeof deckApi.lookup>> | null = null;
       try {
         deck = await deckApi.lookup(c);
@@ -65,7 +65,7 @@ export default function Join() {
           setError({ code: 'room_full', message: 'This room is full.' });
           return;
         }
-        setRoom({ code: c, title: deck.title, status: deck.status, playerCount: deck.playerCount, deck: { id: deck.id, gameId: deck.gameId } });
+        setRoom({ code: c, title: deck.title, status: deck.status, playerCount: deck.playerCount, gameId: deck.gameId, deck: true });
         return;
       }
       const res = await api.lookupRoom(c);
@@ -81,7 +81,7 @@ export default function Join() {
         setError({ code: 'room_full', message: describeError({ message: 'room_full' }) });
         return;
       }
-      setRoom({ code: c, title: res.title, status: res.status, playerCount: res.player_count });
+      setRoom({ code: c, title: res.title, status: res.status, playerCount: res.player_count, gameId: res.game_type ?? 'movie-blackout', deck: false });
     } catch (e) {
       setError({ code: errorCode(e), message: describeError(e) });
     } finally {
@@ -163,9 +163,9 @@ export default function Join() {
               <ArrowLeft className="size-4" aria-hidden /> Different room
             </button>
             <div>
-              {room.deck && (
-                <p className="mb-1 flex items-center gap-2 font-semibold" style={{ color: CATALOG[room.deck.gameId].accent }}>
-                  <GameIcon name={CATALOG[room.deck.gameId].icon} className="size-4" /> {CATALOG[room.deck.gameId].name}
+              {room.gameId !== 'movie-blackout' && (
+                <p className="mb-1 flex items-center gap-2 font-semibold" style={{ color: CATALOG[room.gameId].accent }}>
+                  <GameIcon name={CATALOG[room.gameId].icon} className="size-4" /> {CATALOG[room.gameId].name}
                 </p>
               )}
               <p className="display tabular text-2xl font-extrabold tracking-[0.2em] text-cyan">{room.code}</p>
@@ -197,9 +197,9 @@ export default function Join() {
                   />
                 </Field>
                 <fieldset className="grid gap-3">
-                  <legend className="mb-2 text-sm font-semibold">{room.deck ? 'How to play' : 'Game rules'}</legend>
+                  <legend className="mb-2 text-sm font-semibold">{room.gameId === 'movie-blackout' ? 'Game rules' : 'How to play'}</legend>
                   <ul className="grid list-disc gap-1.5 pl-5 text-sm text-mist">
-                    {(room.deck ? [...CATALOG[room.deck.gameId].howToPlay, 'Play fair — no looking things up, no peeking at other phones.'] : RULES).map((r) => (
+                    {(room.gameId === 'movie-blackout' ? RULES : [...CATALOG[room.gameId].howToPlay, 'Play fair — no looking things up, no peeking at other phones.']).map((r) => (
                       <li key={r}>{r}</li>
                     ))}
                   </ul>

@@ -16,7 +16,8 @@ export const DECK_GAME_IDS = [
 ] as const;
 
 export type DeckGameId = (typeof DECK_GAME_IDS)[number];
-export type CatalogGameId = DeckGameId | 'movie-blackout';
+export type BlackoutGameId = 'movie-blackout' | 'rebus';
+export type CatalogGameId = DeckGameId | BlackoutGameId;
 
 export type SessionStatus = 'lobby' | 'playing' | 'finished' | 'cancelled';
 export type ViewerRole = 'host' | 'player' | 'display';

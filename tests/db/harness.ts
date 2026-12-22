@@ -124,6 +124,7 @@ export async function setupGame(opts: {
   players?: number;
   settings?: Record<string, unknown>;
   questionSlugs?: string[];
+  gameType?: 'rebus';
   start?: boolean;
 } = {}): Promise<Scenario> {
   const host = await createUser(false);
@@ -140,6 +141,7 @@ export async function setupGame(opts: {
     p_description: null,
     p_settings: opts.settings ? JSON.stringify(opts.settings) : null,
     p_question_ids: questionIds,
+    ...(opts.gameType ? { p_game_type: opts.gameType } : {}),
   });
   await rpc(host, 'host_open_lobby', { p_game_id: gameId });
   const [{ room_code }] = await sql<{ room_code: string }>(`select room_code from public.games where id = $1`, [gameId]);

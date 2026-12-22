@@ -14,6 +14,7 @@ export function toCsv(rows: unknown[][]): string {
 /** Results export. Contains no session tokens, user ids or other secrets. */
 export function resultsCsv(results: Results): string {
   const positions = results.questions.map((q) => q.position);
+  const showMovieStats = results.questions.some((q) => q.industry !== 'Rebus');
   const header = [
     'Rank',
     'Player',
@@ -26,10 +27,7 @@ export function resultsCsv(results: Results): string {
     'Best streak',
     'Hints used',
     'Bonus points',
-    'Hollywood correct',
-    'Hollywood total',
-    'Bollywood correct',
-    'Bollywood total',
+    ...(showMovieStats ? ['Hollywood correct', 'Hollywood total', 'Bollywood correct', 'Bollywood total'] : []),
     ...positions.map((p) => `Q${String(p).padStart(2, '0')}`),
   ];
   const byPlayer = new Map<string, Map<number, string>>();
@@ -49,10 +47,7 @@ export function resultsCsv(results: Results): string {
     p.best_streak,
     p.hints_used,
     p.bonus,
-    p.hollywood_correct,
-    p.hollywood_total,
-    p.bollywood_correct,
-    p.bollywood_total,
+    ...(showMovieStats ? [p.hollywood_correct, p.hollywood_total, p.bollywood_correct, p.bollywood_total] : []),
     ...positions.map((pos) => byPlayer.get(p.participant_id)?.get(pos) ?? 'unanswered'),
   ]);
   return toCsv([header, ...body]);

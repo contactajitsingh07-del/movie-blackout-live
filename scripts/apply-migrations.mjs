@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // Applies supabase/migrations/*.sql (and optionally the seed) to DATABASE_URL.
 //
 //   DATABASE_URL=postgres://... node scripts/apply-migrations.mjs [--stub] [--seed] [--reset]

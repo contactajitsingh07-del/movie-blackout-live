@@ -31,3 +31,17 @@ export function matchAnswer(answer: string, title: string, aliases: readonly str
   }
   return null;
 }
+
+function rebusPhraseKey(raw: string): string {
+  return normalizeAnswer(raw).replace(/\b(?:a|an|the)\b/g, '').replace(/ +/g, ' ').trim();
+}
+
+/** Rebus also accepts the same phrase with different or omitted articles. */
+export function matchRebusAnswer(answer: string, title: string, aliases: readonly string[] = []): string | null {
+  const exact = matchAnswer(answer, title, aliases);
+  if (exact !== null) return exact;
+
+  const key = rebusPhraseKey(answer);
+  if (!key) return null;
+  return [title, ...aliases].find((variant) => rebusPhraseKey(variant) === key) ?? null;
+}

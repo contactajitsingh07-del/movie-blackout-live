@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { ImageOff, Library, Upload } from 'lucide-react';
 import * as Tabs from '@radix-ui/react-tabs';
 import manifest from '@/data/meme-manifest.json';
+import rebusManifest from '@/data/rebus-manifest.json';
 import { supabase } from '@/lib/supabase';
 import { describeError } from '@/lib/errors';
 import { cn } from '@/lib/cn';
@@ -27,16 +28,21 @@ export function ImageField({
   memeFormat,
   gameId,
   error,
+  rebus = false,
 }: {
   value: ImageValue;
   onChange: (v: Partial<ImageValue>) => void;
   memeFormat: string;
   gameId?: string;
   error?: string;
+  rebus?: boolean;
 }) {
-  const [tab, setTab] = useState<string>(value.image_source === 'none' ? 'none' : value.image_source === 'storage' ? 'upload' : 'library');
+  const sourceTab = value.image_source === 'none' ? 'none' : value.image_source === 'storage' ? 'upload' : 'library';
+  const [tab, setTab] = useState<string>(sourceTab);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => setTab(sourceTab), [sourceTab]);
 
   async function upload(file: File) {
     // Quick client checks for fast feedback; the server sniffs the real bytes.
@@ -67,6 +73,7 @@ export function ImageField({
       <MemeImage
         image={{ source: value.image_source, path: value.image_path, alt: value.image_alt, width: value.image_width, height: value.image_height }}
         memeFormat={memeFormat || 'Meme format'}
+        fallbackClue={rebus ? value.image_alt ?? 'Choose a puzzle image or use a text clue.' : undefined}
         className="max-w-md"
       />
       {error && <p className="text-sm text-wrong" role="alert">{error}</p>}
@@ -87,8 +94,8 @@ export function ImageField({
           ))}
         </Tabs.List>
         <Tabs.Content value="library" className="pt-3">
-          <ul className="grid max-h-64 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4" aria-label="Meme library">
-            {manifest.map((m) => {
+          <ul className="grid max-h-64 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4" aria-label={rebus ? 'Puzzle image library' : 'Meme library'}>
+            {(rebus ? rebusManifest : manifest).map((m) => {
               const selected = value.image_source === 'asset' && value.image_path === m.path;
               return (
                 <li key={m.assetId}>
@@ -96,7 +103,7 @@ export function ImageField({
                     type="button"
                     aria-pressed={selected}
                     aria-label={`Use ${m.assetId}: ${m.alt}`}
-                    onClick={() => onChange({ image_source: 'asset', image_path: m.path, image_alt: value.image_alt || m.alt, image_width: m.width, image_height: m.height })}
+                    onClick={() => onChange({ image_source: 'asset', image_path: m.path, image_alt: rebus ? m.alt : value.image_alt || m.alt, image_width: m.width, image_height: m.height })}
                     className={cn('block w-full overflow-hidden rounded-lg ring-2', selected ? 'ring-cyan' : 'ring-transparent hover:ring-white/30')}
                   >
                     <img src={m.path} alt="" loading="lazy" className="aspect-[2/1] w-full object-cover" />
@@ -124,9 +131,9 @@ export function ImageField({
           <p className="text-sm text-fog">PNG, JPEG or WebP, up to 2 MB, between 200 and 4096 pixels wide. A 2:1 ratio fits best.</p>
         </Tabs.Content>
         <Tabs.Content value="none" className="grid gap-2 pt-3">
-          <p className="text-sm text-mist">Players will see a branded card with the meme format label instead of an image.</p>
+          <p className="text-sm text-mist">{rebus ? 'Players will solve the puzzle from the clue text.' : 'Players will see a branded card with the meme format label instead of an image.'}</p>
           <Button type="button" variant="secondary" onClick={() => onChange({ image_source: 'none', image_path: null, image_width: null, image_height: null })} disabled={value.image_source === 'none'}>
-            Use the label card
+            {rebus ? 'Use a text clue' : 'Use the label card'}
           </Button>
         </Tabs.Content>
       </Tabs.Root>

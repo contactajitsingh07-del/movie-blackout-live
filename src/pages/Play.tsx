@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import confetti from 'canvas-confetti';
-import { CheckCircle2, Clock, Lightbulb, Loader2, PauseCircle, Send, UserX, WifiOff } from 'lucide-react';
+import { CheckCircle2, Clock, Lightbulb, Loader2, PauseCircle, Send, UserX, WifiOff, XCircle } from 'lucide-react';
 import { api } from '@/lib/api';
 import { describeError, errorCode } from '@/lib/errors';
 import { hintedPoints } from '@/lib/scoring';
@@ -17,7 +17,7 @@ import { Panel } from '@/components/ui/panel';
 import { ConfirmDialog } from '@/components/ui/dialog';
 import { FullPageSpinner, StatusScreen } from '@/components/ui/status-screen';
 import { Brand } from '@/components/layout/brand';
-import { QuestionStage, questionCounter } from '@/components/game/question-stage';
+import { answerPlaceholder, QuestionStage, questionCounter } from '@/components/game/question-stage';
 import { CountdownRing, TimerBar } from '@/components/game/countdown';
 import { Leaderboard } from '@/components/game/leaderboard';
 import { ConnectionPill } from '@/components/game/connection-pill';
@@ -125,7 +125,7 @@ function Waiting({ state }: { state: GameState }) {
         <div>
           <p className="font-semibold">Waiting for the host to start</p>
           <p className="text-sm text-mist">
-            {state.game.question_count} cases, {state.game.settings.default_timer_seconds} seconds each. Keep this screen open.
+            {state.game.question_count} questions, {state.game.settings.default_timer_seconds} seconds each. Keep this screen open.
           </p>
         </div>
       </Panel>
@@ -196,7 +196,7 @@ function AnswerBox({
   allowChange: boolean;
   hintsEnabled: boolean;
   hintPenalty: number;
-  refetch: () => void;
+  refetch: () => Promise<void>;
 }) {
   const mine = round.my_submission;
   const [answer, setAnswer] = useState(mine?.answer ?? '');
@@ -209,7 +209,7 @@ function AnswerBox({
     mutationFn: () => api.submitAnswer(round.id, answer.trim()),
     onSuccess: () => {
       setError(null);
-      refetch();
+      return refetch();
     },
     onError: (e) => {
       setError(describeError(e));
@@ -229,7 +229,17 @@ function AnswerBox({
   });
 
   const unchanged = mine && mine.answer === answer.trim();
+  const rebus = round.question.industry === 'Rebus';
   const showHint = hintsEnabled && round.question.has_hint && !round.my_hint && !locked;
+  const incorrect = mine?.is_correct === false;
+  const SubmissionIcon = incorrect ? XCircle : CheckCircle2;
+  let submissionMessage: string | undefined;
+  if (mine?.is_correct === true) submissionMessage = `Correct! “${mine.answer}”`;
+  else if (mine?.is_correct === false) {
+    submissionMessage = `“${mine.answer}” is incorrect.${canSubmit && !locked ? ' Try again.' : ''}`;
+  } else if (mine) {
+    submissionMessage = locked ? `Locked in: “${mine.answer}”. Wait for the reveal.` : `Sent “${mine.answer}”. You can change it until time runs out.`;
+  }
 
   return (
     <Panel className="fixed inset-x-0 bottom-0 z-30 grid gap-2 rounded-none rounded-t-2xl border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] max-sm:!bg-[#10162d] sm:static sm:rounded-[var(--radius-panel)] sm:p-5">
@@ -237,15 +247,15 @@ function AnswerBox({
         className="flex gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!answer.trim() || locked || !canSubmit || unchanged) return;
+          if (!answer.trim() || locked || !canSubmit || unchanged || submit.isPending) return;
           submit.mutate();
         }}
       >
-        <label htmlFor="answer" className="sr-only">Movie title</label>
+        <label htmlFor="answer" className="sr-only">{rebus ? 'Word or phrase' : 'Movie title'}</label>
         <Input
           ref={inputRef}
           id="answer"
-          placeholder="Type the movie title"
+          placeholder={answerPlaceholder(round.question.industry)}
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
@@ -267,16 +277,16 @@ function AnswerBox({
         </Button>
       </form>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p id="answer-status" className={cn('text-sm', error ? 'text-wrong' : mine ? 'text-correct' : 'text-fog')} role={error ? 'alert' : 'status'} data-testid="answer-status">
+        <p id="answer-status" className={cn('text-sm', error || incorrect ? 'text-wrong' : mine ? 'text-correct' : 'text-fog')} role={error ? 'alert' : 'status'} data-testid="answer-status">
           {error ? (
             error
-          ) : mine ? (
+          ) : submissionMessage ? (
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="size-4" aria-hidden />
-              {locked ? `Locked in: “${mine.answer}”. Wait for the reveal.` : `Sent “${mine.answer}”. You can change it until time runs out.`}
+              <SubmissionIcon className="size-4 shrink-0" aria-hidden />
+              {submissionMessage}
             </span>
           ) : canSubmit ? (
-            'One title per question. Your last answer before the deadline counts.'
+            'Your last answer before the deadline counts.'
           ) : round.status === 'paused' ? (
             'Answers are paused.'
           ) : (
@@ -323,7 +333,7 @@ function Revealed({ state, round }: { state: GameState; round: RoundState }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_1fr]">
       <Panel className={cn('p-5 ring-1', result?.is_correct ? 'ring-correct/50' : 'ring-wrong/30')}>
-        <BlackoutReveal title={round.reveal?.movie_title ?? null} explanation={round.reveal?.explanation} verdict={result} />
+        <BlackoutReveal title={round.reveal?.movie_title ?? null} explanation={round.reveal?.explanation} verdict={result} answerLabel={round.question.industry === 'Rebus' ? 'The answer was' : undefined} />
         {round.my_submission && !result?.is_correct && <p className="mt-2 text-sm text-fog">You answered “{round.my_submission.answer}”.</p>}
         {(state.me?.current_streak ?? 0) >= 2 && (
           <p className="mt-3 font-semibold text-amber">{state.me!.current_streak} correct in a row</p>
@@ -334,10 +344,10 @@ function Revealed({ state, round }: { state: GameState; round: RoundState }) {
       </Panel>
       <p className="text-sm text-fog lg:col-span-2" role="status">
         {round.position >= state.game.question_count
-          ? 'That was the last case. Final results are on the way.'
+          ? 'That was the last question. Final results are on the way.'
           : state.game.settings.advance_mode === 'auto'
-            ? `Next case in a few seconds (${questionCounter(round.position + 1, state.game.question_count).toLowerCase()}).`
-            : 'Waiting for the host to start the next case.'}
+            ? `Next question in a few seconds (${questionCounter(round.position + 1, state.game.question_count).toLowerCase()}).`
+            : 'Waiting for the host to start the next question.'}
       </p>
     </div>
   );

@@ -89,7 +89,7 @@ export default function Display() {
             )}
             {(round.status === 'closed' || round.status === 'revealed') && (
               <Panel className="p-6">
-                <BlackoutReveal title={round.reveal?.movie_title ?? null} explanation={round.reveal?.explanation} large />
+                <BlackoutReveal title={round.reveal?.movie_title ?? null} explanation={round.reveal?.explanation} answerLabel={round.question.industry === 'Rebus' ? 'The answer was' : undefined} large />
               </Panel>
             )}
           </div>

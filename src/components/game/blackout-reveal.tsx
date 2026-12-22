@@ -10,15 +10,17 @@ export function BlackoutReveal({
   explanation,
   large,
   verdict,
+  answerLabel = 'The movie was',
 }: {
   title: string | null;
   explanation?: string | null;
   large?: boolean;
   verdict?: { is_correct: boolean; points: number; answered: boolean } | null;
+  answerLabel?: string;
 }) {
   return (
     <div className="grid gap-3" data-testid="reveal">
-      <p className="text-sm font-semibold text-mist">{title ? 'The movie was' : 'Answer hidden until time is up'}</p>
+      <p className="text-sm font-semibold text-mist">{title ? answerLabel : 'Answer hidden until time is up'}</p>
       <div className="relative w-fit max-w-full">
         <p
           className={cn('display font-black text-ink', large ? 'text-6xl sm:text-7xl' : 'text-4xl sm:text-5xl', !title && 'invisible')}

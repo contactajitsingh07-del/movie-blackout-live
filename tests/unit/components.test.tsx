@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { MemeImage } from '@/components/game/meme-image';
 import { CountdownRing } from '@/components/game/countdown';
 import { BlackoutReveal } from '@/components/game/blackout-reveal';
+import { QuestionStage } from '@/components/game/question-stage';
+import { PreviewDialog } from '@/components/host/preview-dialog';
 import { Leaderboard } from '@/components/game/leaderboard';
 import { initials } from '@/components/game/badges';
 import type { LeaderboardRow } from '@/lib/types';
@@ -35,6 +37,47 @@ describe('MemeImage', () => {
     render(<MemeImage image={{ source: 'none', path: null, alt: null, width: null, height: null }} memeFormat="Galaxy Brain" />);
     expect(screen.getByText('This case is clue-only.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /retry/i })).toBeNull();
+  });
+});
+
+describe('QuestionStage', () => {
+  it('shows a rebus image with a text fallback and the shared hint and answer controls', () => {
+    const alt = 'THINK sits to the left of an empty square.';
+    render(<QuestionStage total={20} hint="Where is the word?" question={{
+      position: 1,
+      industry: 'Rebus',
+      difficulty: 'Easy',
+      meme_format: 'Visual rebus',
+      teaser: null,
+      image: { source: 'asset', path: '/assets/rebus/rebus-01.png', alt, width: 840, height: 420 },
+      clues: [{ text: alt }],
+      emoji_clue: null,
+      has_hint: true,
+      points: 100,
+      explanation_bonus_points: 20,
+    }}><button>Send answer</button></QuestionStage>);
+    const image = screen.getByRole('img', { name: alt });
+    expect(image).toHaveAttribute('src', '/assets/rebus/rebus-01.png');
+    expect(screen.getByRole('note')).toHaveTextContent('Where is the word?');
+    expect(screen.getByRole('button', { name: 'Send answer' })).toBeInTheDocument();
+    fireEvent.error(image);
+    expect(screen.getByTestId('meme-image').querySelector('p')).toHaveTextContent(alt);
+  });
+});
+
+describe('Player preview', () => {
+  it.each([
+    ['Rebus', 'Type the word or phrase'],
+    ['Hollywood', 'Type the movie title'],
+  ] as const)('uses the correct answer prompt for %s questions', (industry, placeholder) => {
+    render(<PreviewDialog open onOpenChange={() => {}} startIndex={0} defaultTimer={45} hintsEnabled questions={[{
+      id: 'q1', movie_title: 'Example', industry, difficulty: 'Easy', meme_format: 'Example clue', teaser: null,
+      image_source: 'none', image_path: null, image_alt: null, image_width: null, image_height: null,
+      clues: [{ text: 'THINK is written next to an empty square.' }], emoji_clue: null, hint: null,
+      accepted_answers: [], explanation: null, base_points: 100, time_limit_seconds: null,
+      explanation_bonus_points: 20, attribution: null,
+    }]} />);
+    expect(screen.getByRole('textbox', { name: 'Answer (preview only)' })).toHaveAttribute('placeholder', placeholder);
   });
 });
 

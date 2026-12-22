@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
-import type { PublicQuestion } from '@/lib/types';
+import type { Industry, PublicQuestion } from '@/lib/types';
 import { DifficultyBadge, IndustryBadge } from './badges';
 import { MemeImage } from './meme-image';
 
@@ -10,6 +10,10 @@ function titleCase(s: string) {
 
 export function questionCounter(position: number, total: number) {
   return `QUESTION ${String(position).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+}
+
+export function answerPlaceholder(industry: Industry) {
+  return industry === 'Rebus' ? 'Type the word or phrase' : 'Type the movie title';
 }
 
 /** Shared presentation of a case: header, meme, clues. Answer-free by type. */
@@ -34,17 +38,42 @@ export function QuestionStage({
   /** Rendered under the clues (e.g. the answer box). */
   children?: ReactNode;
 }) {
+  const rebus = question.industry === 'Rebus';
+  const hintNote = hint && (
+    <p className="rounded-xl bg-amber/10 p-3 text-amber ring-1 ring-amber/30" role="note">
+      <span className="font-semibold">Hint:</span> {hint}
+    </p>
+  );
   return (
     <section className={cn('grid gap-4', className)} aria-labelledby="case-heading">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 id="case-heading" className={cn('display tabular whitespace-nowrap font-extrabold text-mist', large ? 'text-3xl' : 'text-xl')}>
           {questionCounter(question.position, total)}
         </h2>
-        <IndustryBadge industry={question.industry} size={large ? 'lg' : 'md'} />
+        {!rebus && <IndustryBadge industry={question.industry} size={large ? 'lg' : 'md'} />}
         <DifficultyBadge difficulty={question.difficulty} />
       </header>
 
-      <div className={cn('grid gap-4', (large || split) && 'lg:grid-cols-[1.15fr_1fr] lg:items-start lg:gap-6')}>
+      {rebus ? (
+        <>
+          {question.image.source !== 'none' ? (
+            <MemeImage
+              image={question.image}
+              memeFormat={question.meme_format}
+              fallbackClue={question.image.alt ?? question.clues[0]?.text}
+              gameId={gameId}
+              className={cn('mx-auto min-h-36', large ? 'max-w-4xl' : 'max-w-2xl')}
+              priority
+            />
+          ) : (
+            <div className="solid-panel grid gap-2 rounded-2xl p-6 text-center text-xl font-semibold text-ink sm:p-10 sm:text-3xl">
+              {question.clues.map((clue, i) => <p key={i} className="whitespace-pre-line">{clue.text}</p>)}
+            </div>
+          )}
+          {hintNote}
+          {children}
+        </>
+      ) : <div className={cn('grid gap-4', (large || split) && 'lg:grid-cols-[1.15fr_1fr] lg:items-start lg:gap-6')}>
         <div className="grid gap-2">
           <MemeImage image={question.image} memeFormat={question.meme_format} gameId={gameId} priority />
           <p className="text-sm text-mist">
@@ -75,14 +104,10 @@ export function QuestionStage({
               {question.emoji_clue}
             </p>
           )}
-          {hint && (
-            <p className="rounded-xl bg-amber/10 p-3 text-amber ring-1 ring-amber/30" role="note">
-              <span className="font-semibold">Hint:</span> {hint}
-            </p>
-          )}
+          {hintNote}
           {children}
         </div>
-      </div>
+      </div>}
     </section>
   );
 }

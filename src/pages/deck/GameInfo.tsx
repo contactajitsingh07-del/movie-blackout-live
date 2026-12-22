@@ -8,7 +8,9 @@ import { GameIcon } from '@/deck/components/kit';
 import NotFound from '@/pages/NotFound';
 
 export function hostPath(meta: GameMeta) {
-  return meta.id === 'movie-blackout' ? '/host/games/new' : `/host/deck/new/${meta.id}`;
+  if (meta.id === 'movie-blackout') return '/host/games/new';
+  if (meta.id === 'rebus') return '/host/games/new/rebus';
+  return `/host/deck/new/${meta.id}`;
 }
 
 export default function GameInfo() {

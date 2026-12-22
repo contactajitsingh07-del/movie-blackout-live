@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { AppError } from './errors';
+import type { BlackoutGameId } from '@shared/deck/protocol';
 import type { GameRow, GameSettings, GameState, HostState, QuestionRow, Results } from './types';
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -21,12 +22,13 @@ async function callOk<T extends object>(fn: string, args: Record<string, unknown
 export const api = {
   // Host — setup
   hostBootstrap: (name?: string) => call('host_bootstrap', { p_display_name: name ?? null }),
-  createGame: (title: string, description: string | null, settings: Partial<GameSettings> | null, questionIds: string[] | null) =>
+  createGame: (title: string, description: string | null, settings: Partial<GameSettings> | null, questionIds: string[] | null, gameType: BlackoutGameId = 'movie-blackout') =>
     call<string>('host_create_game', {
       p_title: title,
       p_description: description,
       p_settings: settings,
       p_question_ids: questionIds,
+      p_game_type: gameType,
     }),
   addBankQuestions: (gameId: string, ids: string[]) => call<number>('host_add_bank_questions', { p_game_id: gameId, p_question_ids: ids }),
   reorderQuestions: (gameId: string, ids: string[]) => call<void>('host_reorder_questions', { p_game_id: gameId, p_ordered_ids: ids }),
@@ -75,7 +77,7 @@ export const api = {
 
   // Players
   lookupRoom: (code: string) =>
-    callOk<{ game_id: string | null; already_joined: boolean; title: string; status: string; player_count: number; accepting: boolean; full: boolean }>(
+    callOk<{ game_id: string | null; game_type: BlackoutGameId; already_joined: boolean; title: string; status: string; player_count: number; accepting: boolean; full: boolean }>(
       'lookup_room',
       { p_room_code: code },
     ),

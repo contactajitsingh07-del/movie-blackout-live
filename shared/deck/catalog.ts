@@ -55,6 +55,21 @@ export const CATALOG: Record<CatalogGameId, GameMeta> = {
     lateJoin: false,
     settings: [],
   },
+  'rebus': {
+    id: 'rebus',
+    name: 'Rebus Puzzles',
+    tagline: 'Find the phrase in the picture',
+    description: 'Solve 30 picture puzzles by looking at how words, letters, and drawings are arranged.',
+    howToPlay: ['Look at where the words and pictures sit, how big they are, and what is repeated or missing.', 'Submit a guess to see if it’s correct. Your last answer before the deadline counts.', 'Use a hint if you get stuck. A correct answer earns fewer points after a hint.'],
+    minPlayers: 1,
+    maxPlayers: 30,
+    minutes: '25–40',
+    accent: '#ff997e',
+    icon: 'Puzzle',
+    category: 'Quiz',
+    lateJoin: false,
+    settings: [],
+  },
   'fastest-finger': {
     id: 'fastest-finger',
     name: 'Fastest Finger',
@@ -309,6 +324,7 @@ export const CATALOG: Record<CatalogGameId, GameMeta> = {
 
 export const CATALOG_ORDER: CatalogGameId[] = [
   'movie-blackout',
+  'rebus',
   'tambola',
   'fastest-finger',
   'draw-guess',

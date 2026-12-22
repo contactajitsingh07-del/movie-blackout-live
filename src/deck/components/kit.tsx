@@ -11,6 +11,7 @@ import {
   Moon,
   Pause,
   PencilLine,
+  Puzzle,
   Skull,
   Split,
   Ticket,
@@ -61,7 +62,7 @@ export function useSend(fn: (a: Record<string, unknown>) => Promise<unknown>) {
 }
 
 // Explicit map keeps the bundle to the icons the catalog actually uses.
-const GAME_ICONS: Record<string, LucideIcon> = { Brush, Clapperboard, Grid3x3, MapPin, Moon, PencilLine, Skull, Split, Ticket, UtensilsCrossed, VenetianMask, Zap };
+const GAME_ICONS: Record<string, LucideIcon> = { Brush, Clapperboard, Grid3x3, MapPin, Moon, PencilLine, Puzzle, Skull, Split, Ticket, UtensilsCrossed, VenetianMask, Zap };
 
 export function GameIcon({ name, className, style }: { name: string; className?: string; style?: CSSProperties }) {
   const Icon = GAME_ICONS[name] ?? Gamepad2;

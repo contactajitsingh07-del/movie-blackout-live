@@ -46,6 +46,7 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/host" element={<HostHome />} />
         <Route path="/host/games/new" element={<RequireHost><NewGame /></RequireHost>} />
+        <Route path="/host/games/new/rebus" element={<RequireHost><NewGame key="rebus" gameType="rebus" /></RequireHost>} />
         <Route path="/host/games/:gameId/edit" element={<RequireHost><EditGame /></RequireHost>} />
         <Route path="/host/games/:gameId/lobby" element={<RequireHost><Lobby /></RequireHost>} />
         <Route path="/host/games/:gameId/control" element={<RequireHost><Control /></RequireHost>} />

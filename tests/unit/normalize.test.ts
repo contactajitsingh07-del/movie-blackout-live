@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answerKey, matchAnswer, normalizeAnswer } from '@/lib/normalize';
+import { answerKey, matchAnswer, matchRebusAnswer, normalizeAnswer } from '@/lib/normalize';
 
 describe('normalizeAnswer', () => {
   it.each([
@@ -15,6 +15,28 @@ describe('normalizeAnswer', () => {
     ['!!!', ''],
   ])('%s → %s', (raw, out) => {
     expect(normalizeAnswer(raw)).toBe(out);
+  });
+});
+
+describe('matchRebusAnswer', () => {
+  it.each([
+    ['Think out of box', 'Think outside the box', ['Think out of the box'], 'Think out of the box'],
+    ['THINK OUTSIDE BOX!', 'Think outside the box', [], 'Think outside the box'],
+    ['read between lines', 'Read between the lines', [], 'Read between the lines'],
+    ['once in blue moon', 'Once in a blue moon', [], 'Once in a blue moon'],
+    ['drop in the bucket', 'A drop in the bucket', [], 'A drop in the bucket'],
+    ['open umbrella', 'Open an umbrella', [], 'Open an umbrella'],
+    ['think in the box', 'Think outside the box', ['Think out of the box'], null],
+    ['read the lines', 'Read between the lines', [], null],
+    ['the a an', 'the an a', [], null],
+    ['put sock in it', 'Put a sock in it', ['Put sock in it'], 'Put sock in it'],
+  ] as const)('matches %s against %s', (answer, title, aliases, expected) => {
+    expect(matchRebusAnswer(answer, title, aliases)).toBe(expected);
+  });
+
+  it('preserves exact spacing tolerance and leaves movie matching strict', () => {
+    expect(matchRebusAnswer('head overheels', 'Head over heels')).toBe('Head over heels');
+    expect(matchAnswer('Lord of Rings', 'Lord of the Rings')).toBeNull();
   });
 });
 

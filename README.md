@@ -10,11 +10,12 @@ A real-time, multiplayer Hollywood + Bollywood meme-decoding game for team event
 
 ## 0. Upland Game Deck (the platform)
 
-The app is now a game platform. The home page is a catalog of 12 games; a host picks one per lunch, opens a lobby, and everyone joins with a room code on their phone. Movie Blackout is one game on the deck and keeps its own flow unchanged.
+The home page has 13 games. A host picks a game, opens a lobby, and players join on their phones with a room code. Movie Blackout and Rebus Puzzles share the same timer, scoring rules, and rankings. Movie Blackout has 20 built-in questions and Rebus Puzzles has 30.
 
 | Game | Players | Notes |
 |---|---|---|
-| Movie Blackout | 1–30 | Original game, unchanged |
+| Movie Blackout | 1–30 | Decode movie titles from memes and clues |
+| Rebus Puzzles | 1–30 | Read familiar phrases from 30 picture and word arrangements |
 | Fastest Finger, Last One Standing | 1–20 | Built-in quiz packs (Diwali, Bollywood, cricket, world, food) or host-written questions |
 | Two Truths and a Lie | 3–16 | |
 | Would You Rather | 2–30 | Built-in or host-written dilemmas |
@@ -26,7 +27,9 @@ The app is now a game platform. The home page is a catalog of 12 games; a host p
 | Spy Grid | 4–16 | Two teams; idle rule ends abandoned games |
 | Map Drop | 1–30 | Coastline-only world map |
 
-**How it works.** Every deck game is a pure TypeScript reducer in `server/deck/games/`. Session state lives in one `deck_sessions` row and is saved with an atomic compare-and-swap (`deck_save`), so simultaneous actions from a full table never get lost. All game logic runs in `api/deck.ts` (a Vercel function using the service key); clients only ever receive a view filtered for their role (host, big screen, player), so answers, roles and keys never reach a phone that shouldn't see them. Game content is server-only (`server/deck/content/`).
+**How it works.** Movie Blackout and Rebus Puzzles use the Supabase game engine described below. The other 11 games use TypeScript reducers in `server/deck/games/`. Their session state lives in `deck_sessions` and is saved with atomic compare-and-swap (`deck_save`). The `api/deck.ts` Vercel function sends each client a view filtered for its role. Built-in content for those games lives in `server/deck/content/`.
+
+**Deploying Rebus Puzzles.** Run `supabase db push` before redeploying the frontend. The migrations install the 30 built-in rebus questions. Hosts can edit the answer, accepted variants, hint, and puzzle image from the draft editor.
 
 **Deploying the platform update.** No new environment variables. Apply the new migration (`supabase db push`, or paste `supabase/migrations/20261031000100_deck.sql` into the SQL editor), then redeploy. Optional: `VITE_BRAND_NAME`, `VITE_BRAND_SHORT`, `VITE_BRAND_TAGLINE` change the branding.
 
@@ -198,7 +201,7 @@ Latest local run: lint ✔, typecheck ✔, unit 61/61, DB 35/35 (three consecuti
 - Host corrections: any ± amount up to 1000 with a required reason; can't take a player below zero; audited.
 - Ranking: total ↓, then correct answers ↓, then cumulative correct response time ↑; anything still tied shares the rank.
 
-Answer matching: lower-case, common accents folded, `&` → `and`, apostrophes/quotes/dots removed, other punctuation → space, leading "The" ignored, spaces ignored. Then an exact comparison with the title and the configured aliases. No fuzzy matching.
+Both games normalize capitalization, common accents, punctuation, spacing, a leading “The,” and `&` before comparing the guess with the answer and its accepted variants. Rebus Puzzles also accepts phrases with or without the articles “a,” “an,” and “the.” Add accepted variants for other equivalent wording.
 
 ---
 
